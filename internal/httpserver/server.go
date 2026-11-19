@@ -44,4 +44,5 @@ func (s *Server) Shutdown(ctx context.Context) error {
 
 func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /health", health)
+	s.mux.HandleFunc("GET /ws", echo)
 }
