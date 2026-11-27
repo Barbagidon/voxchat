@@ -4,14 +4,17 @@ import (
 	"context"
 	"errors"
 	"net/http"
+
+	"github.com/Barbagidon/voxchat/internal/chat"
 )
 
 type Server struct {
 	httpServer *http.Server
 	mux        *http.ServeMux
+	hub        *chat.Hub
 }
 
-func New() *Server {
+func New(hub *chat.Hub) *Server {
 	router := http.NewServeMux()
 
 	httpServer := &http.Server{
@@ -22,6 +25,7 @@ func New() *Server {
 	server := &Server{
 		httpServer: httpServer,
 		mux:        router,
+		hub:        hub,
 	}
 
 	server.registerRoutes()
@@ -44,5 +48,5 @@ func (s *Server) Shutdown(ctx context.Context) error {
 
 func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /health", health)
-	s.mux.HandleFunc("GET /ws", echo)
+	s.mux.HandleFunc("GET /ws", s.handleChat)
 }

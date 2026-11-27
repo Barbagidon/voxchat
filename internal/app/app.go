@@ -7,6 +7,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Barbagidon/voxchat/internal/chat"
 	"github.com/Barbagidon/voxchat/internal/httpserver"
 )
 
@@ -15,7 +16,8 @@ type App struct {
 }
 
 func New() *App {
-	return &App{server: httpserver.New()}
+	hub := chat.NewHub()
+	return &App{server: httpserver.New(hub)}
 }
 
 func (a *App) Run() error {
