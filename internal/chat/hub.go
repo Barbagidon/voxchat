@@ -5,6 +5,7 @@ import "sync"
 type Hub struct {
 	mu      sync.Mutex
 	clients map[*Client]struct{}
+	closed  bool
 }
 
 func NewHub() *Hub {
@@ -16,6 +17,11 @@ func NewHub() *Hub {
 func (h *Hub) Join(c *Client) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+
+	if h.closed {
+		close(c.send)
+		return
+	}
 
 	h.clients[c] = struct{}{}
 }
@@ -43,5 +49,17 @@ func (h *Hub) Broadcast(msg []byte) {
 			delete(h.clients, c)
 			close(c.send)
 		}
+	}
+}
+
+func (h *Hub) Close() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	h.closed = true
+
+	for c := range h.clients {
+		delete(h.clients, c)
+		close(c.send)
 	}
 }

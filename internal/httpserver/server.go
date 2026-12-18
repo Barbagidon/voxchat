@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"sync"
 
 	"github.com/Barbagidon/voxchat/internal/chat"
 )
@@ -12,6 +13,7 @@ type Server struct {
 	httpServer *http.Server
 	mux        *http.ServeMux
 	hub        *chat.Hub
+	wg         sync.WaitGroup
 }
 
 func New(hub *chat.Hub) *Server {
@@ -43,7 +45,24 @@ func (s *Server) Start() error {
 }
 
 func (s *Server) Shutdown(ctx context.Context) error {
-	return s.httpServer.Shutdown(ctx)
+	err := s.httpServer.Shutdown(ctx)
+	s.hub.Close()
+
+	done := make(chan struct{})
+
+	go func() {
+		s.wg.Wait()
+		close(done)
+	}()
+
+	select {
+	case <-done:
+		return err
+
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+
 }
 
 func (s *Server) registerRoutes() {

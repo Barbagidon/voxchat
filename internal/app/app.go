@@ -26,13 +26,14 @@ func (a *App) Run() error {
 		errCh <- a.server.Start()
 	}()
 
-	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+	stopCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+
+	defer stop()
 
 	select {
 	case err := <-errCh:
 		return err
-	case <-quit:
+	case <-stopCtx.Done():
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

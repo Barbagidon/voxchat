@@ -11,6 +11,8 @@ import (
 )
 
 func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
+	s.wg.Add(1)
+	defer s.wg.Done()
 	conn, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		log.Printf("ws: accept: %v", err)
@@ -23,7 +25,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	s.hub.Join(client)
 	defer s.hub.Leave(client)
 
+	s.wg.Add(1)
 	go func() {
+		defer s.wg.Done()
 		defer conn.CloseNow()
 
 		for msg := range client.Messages() {
@@ -34,6 +38,8 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
+
+		_ = conn.Close(websocket.StatusGoingAway, "server shutting down")
 	}()
 
 	for {
