@@ -1,0 +1,117 @@
+.chat-app {
+  max-width: 640px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #2e3035;
+  padding-bottom: 10px;
+}
+
+.chat-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.status {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.status-open {
+  background: #1d3b2a;
+  color: #6ee7b7;
+}
+
+.status-connecting {
+  background: #3b331d;
+  color: #fde68a;
+}
+
+.status-closed {
+  background: #3b1d1d;
+  color: #fca5a5;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #2e3035;
+  border-radius: 8px;
+  background: #1e1f22;
+}
+
+.empty {
+  color: #949ba4;
+  margin: auto;
+}
+
+.message {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  word-break: break-word;
+}
+
+.message-time {
+  color: #949ba4;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.message-text {
+  color: #f2f3f5;
+}
+
+.chat-error {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #3b1d1d;
+  color: #fca5a5;
+  font-size: 14px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #2e3035;
+  background: #2b2d31;
+  color: #f2f3f5;
+  font-size: 14px;
+}
+
+.chat-form button {
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: none;
+  background: #5865f2;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
