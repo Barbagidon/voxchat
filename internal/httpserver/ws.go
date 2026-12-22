@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Barbagidon/voxchat/internal/chat"
+	"github.com/Barbagidon/voxchat/internal/protocol"
 	"github.com/coder/websocket"
 )
 
@@ -44,9 +45,41 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 
 	for {
 		_, data, err := conn.Read(ctx)
+
 		if err != nil {
 			return
 		}
-		s.hub.Broadcast(data)
+
+		msg, err := protocol.DecodeChat(data)
+
+		if err != nil {
+			writeError(ctx, conn, err.Error())
+			continue
+		}
+
+		out, err := protocol.Encode(protocol.TypeChat, msg)
+
+		if err != nil {
+			log.Printf("ws: encode chat: %v", err)
+			continue
+		}
+		s.hub.Broadcast(out)
+	}
+}
+
+func writeError(ctx context.Context, conn *websocket.Conn, message string) {
+	out, err := protocol.Encode(protocol.TypeError, protocol.ErrorPayload{Message: message})
+
+	if err != nil {
+		log.Printf("ws: encode alert: %v", err)
+		return
+	}
+
+	writeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	if err := conn.Write(writeCtx, websocket.MessageText, out); err != nil {
+		log.Printf("ws: write alert: %v", err)
+		return
 	}
 }
